@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Numerix</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Poppins', sans-serif;
+}
+
+body {
+    height: 100vh;
+    background: linear-gradient(135deg, #141E30, #243B55);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: white;
+}
+
+.container {
+    background: rgba(255,255,255,0.05);
+    backdrop-filter: blur(20px);
+    padding: 40px;
+    border-radius: 25px;
+    width: 440px;
+    box-shadow: 0 25px 60px rgba(0,0,0,0.5);
+    animation: fadeIn 0.8s ease-in-out;
+}
+
+h1 {
+    text-align: center;
+    margin-bottom: 30px;
+    font-weight: 600;
+    letter-spacing: 2px;
+}
+
+.subtitle {
+    text-align: center;
+    font-size: 13px;
+    opacity: 0.6;
+    margin-bottom: 25px;
+}
+
+.input-group {
+    position: relative;
+    margin-bottom: 25px;
+}
+
+input {
+    width: 100%;
+    padding: 14px;
+    border-radius: 12px;
+    border: none;
+    outline: none;
+    font-size: 16px;
+    background: rgba(255,255,255,0.1);
+    color: white;
+    transition: 0.3s;
+}
+
+input:focus {
+    background: rgba(255,255,255,0.15);
+    box-shadow: 0 0 0 2px #00f5ff;
+}
+
+label {
+    position: absolute;
+    left: 15px;
+    top: 14px;
+    color: #aaa;
+    font-size: 14px;
+    pointer-events: none;
+    transition: 0.3s;
+}
+
+input:focus + label,
+input:not(:placeholder-shown) + label {
+    top: -10px;
+    left: 10px;
+    font-size: 12px;
+    background: #243B55;
+    padding: 0 5px;
+    color: #00f5ff;
+}
+
+button {
+    width: 100%;
+    padding: 14px;
+    border-radius: 12px;
+    border: none;
+    background: linear-gradient(135deg, #00f5ff, #008cff);
+    color: white;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+}
+
+.result {
+    margin-top: 25px;
+    text-align: center;
+    font-size: 20px;
+    font-weight: 600;
+    min-height: 30px;
+}
+
+.history {
+    margin-top: 25px;
+    max-height: 120px;
+    overflow-y: auto;
+    font-size: 14px;
+    opacity: 0.8;
+}
+
+.history div {
+    margin-bottom: 5px;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Numerix</h1>
+    <div class="subtitle">Roman ↔ Integer Converter</div>
+
+    <div class="input-group">
+        <input type="text" id="romanInput" placeholder=" " />
+        <label>Enter Roman Numeral</label>
+    </div>
+
+    <div class="input-group">
+        <input type="number" id="integerInput" placeholder=" " />
+        <label>Enter Integer (1-3999)</label>
+    </div>
+
+    <button onclick="convert()">Convert</button>
+
+    <div class="result" id="result"></div>
+
+    <div class="history" id="history"></div>
+</div>
+
+<script>
+const map = {I:1,V:5,X:10,L:50,C:100,D:500,M:1000};
+
+function romanToInt(roman){
+    let result=0, prev=0;
+    for(let ch of roman){
+        let num = map[ch];
+        if(!num) return null;
+        if(num>prev) result+=num-2*prev;
+        else result+=num;
+        prev=num;
+    }
+    return result;
+}
+
+function intToRoman(num){
+    if(num<=0||num>3999) return null;
+    const values=[
+        [1000,"M"],[900,"CM"],[500,"D"],[400,"CD"],
+        [100,"C"],[90,"XC"],[50,"L"],[40,"XL"],
+        [10,"X"],[9,"IX"],[5,"V"],[4,"IV"],[1,"I"]
+    ];
+    let result="";
+    for(let [v,s] of values){
+        while(num>=v){
+            result+=s;
+            num-=v;
+        }
+    }
+    return result;
+}
+
+function convert(){
+    const roman = document.getElementById("romanInput").value.trim().toUpperCase();
+    const integer = document.getElementById("integerInput").value.trim();
+    const resultDiv = document.getElementById("result");
+
+    let output = "";
+
+    if (roman !== "") {
+        const value = romanToInt(roman);
+        if (value === null) {
+            resultDiv.innerText = "Invalid Roman Numeral";
+            return;
+        }
+        output += `${roman} = ${value}`;
+    }
+
+    if (integer !== "") {
+        const value = intToRoman(parseInt(integer));
+        if (value === null) {
+            resultDiv.innerText = "Enter number between 1 and 3999";
+            return;
+        }
+        if (output !== "") output += "   |   ";
+        output += `${integer} = ${value}`;
+    }
+
+    if (output === "") {
+        resultDiv.innerText = "Please enter a value";
+        return;
+    }
+
+    resultDiv.innerText = output;
+    addToHistory(output);
+}
+
+function addToHistory(text){
+    const historyDiv = document.getElementById("history");
+    const entry = document.createElement("div");
+    entry.innerText = text;
+    historyDiv.prepend(entry);
+}
+</script>
+
+</body>
+</html>
